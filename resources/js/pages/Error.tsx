@@ -1,3 +1,4 @@
+
 interface Props {
     error: {
         status: number;
@@ -7,15 +8,27 @@ interface Props {
 
 export default function Error({ error }: Props) {
     return (
-        <>
-            <div className="flex min-h-screen items-center justify-center bg-white px-6 text-[#1b1b18]">
-                <main className="flex items-center gap-4 text-[#706f6c]">
-                    <span className="border-r border-[#1b1b18]/10 pr-4 text-lg font-medium text-[#1b1b18]">
-                        {error.status}
-                    </span>
-                    <p className="text-sm">{error.message}</p>
-                </main>
+        <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6 text-slate-900">
+            <div className="max-w-md text-center">
+                <p className="text-6xl font-bold text-indigo-600">
+                    {error.status}
+                </p>
+
+                <h1 className="mt-4 text-2xl font-bold">
+                    Something went wrong
+                </h1>
+
+                <p className="mt-3 text-sm leading-6 text-slate-500">
+                    {error.message || 'An unexpected error occurred.'}
+                </p>
+
+                <a
+                    href="/"
+                    className="mt-6 inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700"
+                >
+                    Back to tasks
+                </a>
             </div>
-        </>
+        </main>
     );
 }

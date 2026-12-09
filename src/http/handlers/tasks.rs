@@ -1,9 +1,7 @@
-
-use laravel::http::{Created, NoContent};
+use laravel::inertia;
 use laravel::model::{create, update};
 use laravel::prelude::*;
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
 
 use crate::models::Task;
 
@@ -76,64 +74,25 @@ fn status_value(status: TaskStatus) -> &'static str {
 }
 
 // --------------------------------------------------
-// Web page
+// GET /
+// Display all tasks
 // --------------------------------------------------
 
 pub async fn page() -> laravel::Result<laravel::inertia::Page> {
-    let tasks = Task::query()
-        .order_by(Task::created_at.desc())
-        .get()
-        .await?;
+    let tasks = Task::query().order_by(Task::created_at.desc()).get().await?;
 
-    Ok(laravel::inertia::render(
-        "Tasks/Index",
-        laravel::inertia::props! { tasks },
-    ))
+    Ok(inertia::render("Tasks/Index", inertia::props! { tasks }))
 }
 
 // --------------------------------------------------
-// GET /api/v1/tasks
-// Get all tasks
+// POST /tasks
+// Create a task
 // --------------------------------------------------
 
-pub async fn index() -> laravel::Result<Json<Value>> {
-    let tasks = Task::query()
-        .order_by(Task::created_at.desc())
-        .get()
-        .await?;
+pub async fn store(Valid(input): Valid<NewTask>) -> laravel::Result<Redirect> {
+    let priority = input.priority.map(priority_value).unwrap_or("medium");
 
-    Ok(Json(json!({
-        "success": true,
-        "data": tasks
-    })))
-}
-
-// --------------------------------------------------
-// GET /api/v1/tasks/{task}
-// Get a single task
-// --------------------------------------------------
-
-pub async fn show(task: Task) -> Json<Value> {
-    Json(json!({
-        "success": true,
-        "data": task
-    }))
-}
-
-// --------------------------------------------------
-// POST /api/v1/tasks
-// Create a new task
-// --------------------------------------------------
-
-pub async fn store(
-    Valid(input): Valid<NewTask>,
-) -> laravel::Result<Created<Value>> {
-    let priority = input
-        .priority
-        .map(priority_value)
-        .unwrap_or("medium");
-
-    let task = create!(Task {
+    create!(Task {
         title: input.title,
         description: input.description,
         priority,
@@ -141,22 +100,17 @@ pub async fn store(
     })
     .await?;
 
-    Ok(Created(json!({
-        "success": true,
-        "message": "Task created successfully",
-        "data": task
-    })))
+    inertia::flash("toast", "Task created successfully.")?;
+
+    Ok(Redirect::back())
 }
 
 // --------------------------------------------------
-// PUT /api/v1/tasks/{task}
-// Update an existing task
+// PUT /tasks/{task}
+// Update a task
 // --------------------------------------------------
 
-pub async fn update(
-    mut task: Task,
-    Valid(input): Valid<EditTask>,
-) -> laravel::Result<Json<Value>> {
+pub async fn update(mut task: Task, Valid(input): Valid<EditTask>) -> laravel::Result<Redirect> {
     let priority = priority_value(input.priority);
 
     update!(task {
@@ -166,33 +120,30 @@ pub async fn update(
     })
     .await?;
 
-    Ok(Json(json!({
-        "success": true,
-        "message": "Task updated successfully",
-        "data": task
-    })))
+    inertia::flash("toast", "Task updated successfully.")?;
+
+    Ok(Redirect::back())
 }
 
 // --------------------------------------------------
-// DELETE /api/v1/tasks/{task}
+// DELETE /tasks/{task}
 // Delete a task
 // --------------------------------------------------
 
-pub async fn destroy(task: Task) -> laravel::Result<NoContent> {
+pub async fn destroy(task: Task) -> laravel::Result<Redirect> {
     task.delete().await?;
 
-    Ok(NoContent)
+    inertia::flash("toast", "Task deleted successfully.")?;
+
+    Ok(Redirect::back())
 }
 
 // --------------------------------------------------
-// PATCH /api/v1/tasks/{task}/status
+// PATCH /tasks/{task}/status
 // Complete or reopen a task
 // --------------------------------------------------
 
-pub async fn update_status(
-    mut task: Task,
-    Valid(input): Valid<UpdateTaskStatus>,
-) -> laravel::Result<Json<Value>> {
+pub async fn update_status(mut task: Task, Valid(input): Valid<UpdateTaskStatus>) -> laravel::Result<Redirect> {
     let status = status_value(input.status);
 
     update!(task {
@@ -200,9 +151,17 @@ pub async fn update_status(
     })
     .await?;
 
-    Ok(Json(json!({
-        "success": true,
-        "message": "Task status updated successfully",
-        "data": task
-    })))
+    inertia::flash("toast", "Task status updated successfully.")?;
+
+    Ok(Redirect::back())
 }
+
+/*
+What changed?
+- Removed JSON response types (Json, Value, Created, NoContent).
+- Removed the JSON API index() and show() handlers.
+- Kept your existing validation structs.
+- Every mutation now returns Redirect::back().
+- Added Inertia flash messages for successful operations.
+
+*/
