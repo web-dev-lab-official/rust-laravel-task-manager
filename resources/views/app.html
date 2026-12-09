@@ -1,16 +1,33 @@
+<!-- This file connects your backend with your React frontend. -->
+<!-- In simple terms, this is the HTML shell of your application. React renders the frontend, Inertia connects it to your Laravel Rust backend, and Vite handles frontend assets. -->
+
 <!DOCTYPE html>
 <html lang="en">
     <head>
+        <!-- Set the character encoding to UTF-8. -->
         <meta charset="utf-8">
+
+        <!-- Make the page responsive on mobile devices. -->
         <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <!-- Connect to the Bunny Fonts server early to load fonts faster. -->
         <link rel="preconnect" href="https://fonts.bunny.net">
+
+        <!-- Load Instrument Sans and Instrument Serif fonts. -->
         <link rel="stylesheet" href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600|instrument-serif:400,400i">
 
+        <!-- Enable React Fast Refresh during development. -->
         {{ vite_react_refresh() }}
+
+        <!-- Load the main React entry point and the current Inertia page. -->
         {{ vite("resources/js/app.tsx", "resources/js/pages/" ~ page.component ~ ".tsx") }}
+
+        <!-- Add page-specific information to the HTML head through Inertia. -->
         {{ inertia_head }}
     </head>
+
     <body class="antialiased">
+        <!-- Render the React application inside the Inertia page. -->
         {{ inertia }}
     </body>
 </html>

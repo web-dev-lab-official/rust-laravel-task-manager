@@ -1,26 +1,69 @@
+
+# Basic information about our Rust project.
 [package]
+
+# The name of our project.
 name = "task-manager"
+
+# The current version of our project.
 version = "0.1.0"
+
+# We are using the Rust 2024 edition.
 edition = "2024"
+
+# The minimum required Rust version.
 rust-version = "1.99"
+
+# This project is not intended to be published on crates.io.
 publish = false
 
-# Keep `app` as the library name when renaming the package.
+
+# Configuration for the library part of our project.
 [lib]
+
+# The library will be named "app", even though the project is named "task-manager".
 name = "app"
 
+
+# All the external libraries (dependencies) our project needs.
 [dependencies]
+
+# Laravel Rust provides the main framework features.
+# We enable PostgreSQL, Redis, and AWS SQS support.
 laravel-rust = { version = "0.3", features = ["database-postgres", "redis", "sqs"] }
+
+# A fast memory allocator that helps manage application memory.
 mimalloc = "0.1"
+
+# Serde helps convert Rust data into formats like JSON and back.
+# The derive feature lets us automatically generate the required code.
 serde = { version = "1", features = ["derive"] }
+
+# Helps us work with JSON data.
 serde_json = "1"
+
+# Makes it easier to create and handle custom errors.
 thiserror = "2"
+
+# Tokio provides asynchronous programming features.
+# These features enable file operations, input/output, and macros.
 tokio = { version = "1", features = ["fs", "io-util", "macros"] }
+
+# Used for logging information and application events.
 tracing = "0.1"
 
-# Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
+
+# Development build settings.
 [profile.dev]
+
+# Keeps source-code line information for debugging,
+# while reducing the amount of debugging information.
 debug = "line-tables-only"
 
+
+# Additional settings for external dependencies during development.
 [profile.dev.package."*"]
+
+# Disables debug information for dependencies.
+# This helps reduce build size and can make compilation faster.
 debug = false
