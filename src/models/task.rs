@@ -1,0 +1,27 @@
+use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::time::Timestamp;
+
+#[model]
+pub struct Task {
+    pub id: u64,
+    pub title: String,
+    pub description: Option<String>,
+    pub priority: String,
+    pub status: String,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}
+
+#[factory(Task)]
+pub struct TaskFactory;
+
+impl TaskFactory {
+    fn definition(fake: &mut Faker) -> impl IntoCreate<Task> {
+        create!(Task {
+            title: fake.sentence(),
+            description: Some(fake.paragraph()),
+            priority: "medium",
+            status: "pending",
+        })
+    }
+}

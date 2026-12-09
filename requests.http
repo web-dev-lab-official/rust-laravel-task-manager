@@ -1,0 +1,144 @@
+### Variables
+
+@baseUrl = http://localhost:8000
+@apiUrl = {{baseUrl}}/api/v1
+@taskId = 1
+
+### -----------------------------------------------
+### API VERSION
+### -----------------------------------------------
+
+### Get API version
+GET {{baseUrl}}/api/version
+Accept: application/json
+
+
+### -----------------------------------------------
+### TASKS
+### -----------------------------------------------
+
+### 1. Get all tasks
+GET {{apiUrl}}/tasks
+Accept: application/json
+
+
+### 2. Get all pending tasks
+GET {{apiUrl}}/tasks?status=pending
+Accept: application/json
+
+
+### 3. Get all completed tasks
+GET {{apiUrl}}/tasks?status=completed
+Accept: application/json
+
+
+### 4. Get high priority tasks
+GET {{apiUrl}}/tasks?priority=high
+Accept: application/json
+
+
+### 5. Create a new task
+POST {{apiUrl}}/tasks
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Learn Rust",
+  "description": "Learn Rust fundamentals and ownership",
+  "priority": "high"
+}
+
+
+### 6. Create a task without description
+POST {{apiUrl}}/tasks
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Build a Task Manager",
+  "priority": "medium"
+}
+
+
+### 7. Get a single task
+GET {{apiUrl}}/tasks/{{taskId}}
+Accept: application/json
+
+
+### 8. Update a task
+PUT {{apiUrl}}/tasks/{{taskId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Learn Advanced Rust",
+  "description": "Learn ownership, borrowing, and lifetimes",
+  "priority": "medium"
+}
+
+
+### 9. Complete a task
+PATCH {{apiUrl}}/tasks/{{taskId}}/status
+Content-Type: application/json
+Accept: application/json
+
+{
+  "status": "completed"
+}
+
+
+### 10. Reopen a task
+PATCH {{apiUrl}}/tasks/{{taskId}}/status
+Content-Type: application/json
+Accept: application/json
+
+{
+  "status": "pending"
+}
+
+
+### 11. Delete a task
+DELETE {{apiUrl}}/tasks/{{taskId}}
+Accept: application/json
+
+
+### -----------------------------------------------
+### VALIDATION TESTS
+### -----------------------------------------------
+
+### Invalid priority
+POST {{apiUrl}}/tasks
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Invalid Priority Test",
+  "description": "Testing validation",
+  "priority": "urgent"
+}
+
+
+### Missing title
+POST {{apiUrl}}/tasks
+Content-Type: application/json
+Accept: application/json
+
+{
+  "description": "Task without a title",
+  "priority": "low"
+}
+
+
+### Invalid task status
+PATCH {{apiUrl}}/tasks/{{taskId}}/status
+Content-Type: application/json
+Accept: application/json
+
+{
+  "status": "finished"
+}
+
+
+### Non-existent task
+GET {{apiUrl}}/tasks/999999
+Accept: application/json
