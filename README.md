@@ -57,8 +57,8 @@ These are the versions used during initial development, not necessarily strict m
 ### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
-cd task-manager
+git clone https://github.com/web-dev-lab-official/rust-laravel-task-manager.git
+cd rust-laravel-task-manager.git
 ```
 
 ### 2. Configure Environment Variables
